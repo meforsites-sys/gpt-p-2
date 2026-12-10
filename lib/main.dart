@@ -201,9 +201,23 @@ Future<void> openStudyPdf(BuildContext context,int book) async {
 
 class LiteraturePage extends StatelessWidget {
  const LiteraturePage({super.key});
- @override Widget build(BuildContext context)=>const Center(child:Column(mainAxisSize:MainAxisSize.min,children:[
-  Icon(Icons.auto_stories,size:58,color:blue),SizedBox(height:12),Text('Literature',style:TextStyle(fontSize:26,fontWeight:FontWeight.bold,color:navy)),Text('الأدب')
- ]));
+ @override Widget build(BuildContext context)=>FutureBuilder<String>(future:rootBundle.loadString('assets/literature.json'),builder:(context,snapshot){
+  if(snapshot.connectionState==ConnectionState.waiting)return const Center(child:CircularProgressIndicator());
+  if(snapshot.hasError||snapshot.data==null)return const Center(child:Text('تعذر تحميل الأدب'));
+  final data=jsonDecode(snapshot.data!) as Map<String,dynamic>;
+  final pp=(data['pp_events'] as List).cast<Map<String,dynamic>>();
+  final ay=(data['ay_events'] as List).cast<Map<String,dynamic>>();
+  final ev=(List<Map<String,dynamic>> list)=>Column(children:list.map((e)=>Card(margin:const EdgeInsets.only(bottom:10),child:Padding(padding:const EdgeInsets.all(14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('${e['t']??''}',style:const TextStyle(fontWeight:FontWeight.bold,color:navy)),const SizedBox(height:6),Text('${e['d']??''}',textDirection:TextDirection.rtl),const SizedBox(height:6),Text('${e['src']??''}',style:const TextStyle(fontSize:12,color:Colors.black54))])))).toList());
+  return ListView(padding:const EdgeInsets.all(18),children:[
+   const Text('Literature',style:TextStyle(fontSize:26,fontWeight:FontWeight.bold,color:navy)),
+   const Text('الأدب — Pride and Prejudice · As You Like It',style:TextStyle(color:Colors.black54)),
+   const SizedBox(height:14),
+   const Text('Pride and Prejudice — الأحداث',style:TextStyle(fontSize:18,fontWeight:FontWeight.bold,color:blue)),
+   const SizedBox(height:10), ev(pp),
+   const Text('As You Like It — الأحداث',style:TextStyle(fontSize:18,fontWeight:FontWeight.bold,color:teal)),
+   const SizedBox(height:10), ev(ay),
+  ]);
+ });
 }
 class ProgressPage extends StatefulWidget {
  const ProgressPage({super.key});

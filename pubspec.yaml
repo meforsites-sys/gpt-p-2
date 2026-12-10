@@ -22,3 +22,6 @@ flutter:
     - assets/materials/units_5_8.pdf
     - assets/activity_book_exercises.json
     - assets/unit1_activity_catalog.json
+    - assets/literature.json
+    - assets/grammar_topics.json
+    - assets/units_full.json
