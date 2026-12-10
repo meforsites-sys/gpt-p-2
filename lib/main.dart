@@ -160,12 +160,100 @@ class UnitDetail extends StatelessWidget {
     trailing:const Icon(Icons.chevron_right),
     onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const LessonTwoPracticePage())),
   )),
+  Card(child:ListTile(
+    leading:const CircleAvatar(backgroundColor:Color(0xFFE1F3EF),child:Icon(Icons.auto_stories,color:teal)),
+    title:const Text('Unit Material 2027',style:TextStyle(fontWeight:FontWeight.bold)),
+    subtitle:Text('Unit Material 2027 - Unit '),
+    trailing:const Icon(Icons.chevron_right),
+    onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>UnitMaterialPage(unit:index+1))),
+  )),
+  Card(child:ListTile(
+    leading:const CircleAvatar(backgroundColor:Color(0xFFE7F0F8),child:Icon(Icons.rule,color:blue)),
+    title:const Text('Grammar 2027',style:TextStyle(fontWeight:FontWeight.bold)),
+    subtitle:const Text('Grammar 2027'),
+    trailing:const Icon(Icons.chevron_right),
+    onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>GrammarPage(unit:index+1))),
+  )),
   ...['Target Vocabulary','Lessons','Grammar','Reading','Activity Book Exercises'].map((s)=>Card(child:ListTile(
     title:Text(s),trailing:const Icon(Icons.chevron_right),
-    onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>ActivityBookPage(initialUnit:index+1)))
+    onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>UnitMaterialPage(unit:index+1)))
   )))
  ]));}
 }
+class UnitMaterialPage extends StatelessWidget {
+  final int unit;
+  const UnitMaterialPage({super.key,required this.unit});
+  @override Widget build(BuildContext context)=>Scaffold(
+    appBar:AppBar(title:Text('Unit $unit - Material 2027')),
+    body:FutureBuilder<String>(future:rootBundle.loadString('assets/units_full.json'),builder:(context,snapshot){
+      if(snapshot.connectionState==ConnectionState.waiting)return const Center(child:CircularProgressIndicator());
+      if(snapshot.hasError||snapshot.data==null)return const Center(child:Text('Loading failed'));
+      final root=jsonDecode(snapshot.data!) as Map<String,dynamic>;
+      final units=(root['units'] as List).cast<Map<String,dynamic>>();
+      final u=units.firstWhere((e)=>e['n']==unit);
+      final lessons=(u['lessons'] as List).cast<Map<String,dynamic>>();
+      final vocab=(u['vocab'] as List).cast<Map<String,dynamic>>();
+      final exs=(u['exercises'] as List).cast<Map<String,dynamic>>();
+      final meanings=(u['meanings'] as List).cast<Map<String,dynamic>>();
+      final writing=(u['writing'] as List).cast<Map<String,dynamic>>();
+      return ListView(padding:const EdgeInsets.all(18),children:[
+        Text('Unit $unit - ${u['t']}',style:const TextStyle(fontSize:22,fontWeight:FontWeight.bold,color:navy)),
+        Text('${u['ar']}',style:const TextStyle(color:Colors.black54)),
+        const SizedBox(height:10),
+        Text('Lessons (${lessons.length})',style:const TextStyle(fontSize:18,fontWeight:FontWeight.bold,color:navy)),
+        ...lessons.map((l)=>Card(child:ListTile(
+          leading:const CircleAvatar(backgroundColor:Color(0xFFE7F0F8),child:Icon(Icons.book,color:blue)),
+          title:Text('${l['t']??''}',style:const TextStyle(fontWeight:FontWeight.bold)),
+          subtitle:Text('${l['ar']??''} - p ${l['p']??''}')))),
+        Text('Vocabulary (${vocab.length})',style:const TextStyle(fontSize:18,fontWeight:FontWeight.bold,color:navy)),
+        ...vocab.map((v)=>Card(child:Padding(padding:const EdgeInsets.all(14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+          Text('${v['l']??''}',style:const TextStyle(fontWeight:FontWeight.bold,color:teal)),
+          const SizedBox(height:8),
+          ...((v['words'] as List).cast<Map<String,dynamic>>().map((w)=>Padding(padding:const EdgeInsets.symmetric(vertical:4),child:Row(children:[
+            Expanded(child:Text('${w['w']??''}',textDirection:TextDirection.ltr,style:const TextStyle(fontWeight:FontWeight.bold))),
+            Text('${w['m']??''}')] ))),
+        ])))),
+        Text('Exercises (${exs.length})',style:const TextStyle(fontSize:18,fontWeight:FontWeight.bold,color:navy)),
+        ...exs.map((e)=>Card(child:Padding(padding:const EdgeInsets.all(14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+          Text('Exercise ${e['lbl']??''} - ${e['les']??''} (p ${e['p']??''})',style:const TextStyle(fontWeight:FontWeight.bold,color:navy)),
+          const SizedBox(height:8),
+          SelectableText('${e['txt']??''}',style:const TextStyle(fontSize:15,height:1.6))])))),
+        Text('Meanings (${meanings.length})',style:const TextStyle(fontSize:18,fontWeight:FontWeight.bold,color:navy)),
+        ...meanings.map((m)=>Card(child:ListTile(title:Text('${m['q']??''}'),subtitle:Text('${m['a']??''}')))),
+        Text('Writing (${writing.length})',style:const TextStyle(fontSize:18,fontWeight:FontWeight.bold,color:navy)),
+        ...writing.map((w)=>Card(child:Padding(padding:const EdgeInsets.all(14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+          Text('${w['title']??''}',style:const TextStyle(fontWeight:FontWeight.bold)),
+          Text('${w['prompt']??''}',style:const TextStyle(color:Colors.black54)),
+          const SizedBox(height:8),
+          SelectableText('${w['model']??''}',style:const TextStyle(height:1.6))])))),
+      ]);
+    })));}
+class GrammarPage extends StatelessWidget {
+  final int unit;
+  const GrammarPage({super.key,required this.unit});
+  @override Widget build(BuildContext context)=>Scaffold(
+    appBar:AppBar(title:const Text('Grammar - 2027')),
+    body:FutureBuilder<String>(future:rootBundle.loadString('assets/grammar_topics.json'),builder:(context,snapshot){
+      if(snapshot.connectionState==ConnectionState.waiting)return const Center(child:CircularProgressIndicator());
+      if(snapshot.hasError||snapshot.data==null)return const Center(child:Text('Loading failed'));
+      final data=jsonDecode(snapshot.data!) as Map<String,dynamic>;
+      final raw=data['$unit'];
+      final topics=(raw as List? ?? []).cast<Map<String,dynamic>>();
+      return ListView(padding:const EdgeInsets.all(18),children:[
+        const Text('Grammar explanations from the source only',style:TextStyle(fontSize:20,fontWeight:FontWeight.bold,color:navy)),
+        Text('Unit $unit - ${topics.length} topics',style:const TextStyle(color:Colors.black54)),
+        const SizedBox(height:12),
+        if(topics.isEmpty) const Card(child:Padding(padding:EdgeInsets.all(16),child:Text('No source explanation for this unit. See unit material page for grammar concepts.'))),
+        ...topics.map((t)=>Card(margin:const EdgeInsets.only(bottom:10),child:Padding(padding:const EdgeInsets.all(14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+          Text('${t['ar']??t['en']??''}',style:const TextStyle(fontWeight:FontWeight.bold,color:navy)),
+          if(t['en']!=null)Text('${t['en']}',style:const TextStyle(color:Colors.black54)),
+          if(t['src']!=null)Text('${t['src']}',style:const TextStyle(fontSize:12,color:Colors.black54)),
+          const SizedBox(height:8),
+          ...((t['expl'] as List? ?? []).map((e)=>Padding(padding:const EdgeInsets.only(bottom:6),child:Text('$e',style:const TextStyle(height:1.6))))),
+        ])))),
+      ]);
+    })));}
+
 class StudyMaterialsPage extends StatelessWidget {
  const StudyMaterialsPage({super.key});
  @override Widget build(BuildContext context)=>Scaffold(
