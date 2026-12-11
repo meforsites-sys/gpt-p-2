@@ -71,3 +71,10 @@ gradle :app:assembleDebug
 - المفردات ومعانيها منقولة من ملزمتي الوحدات 1–4 و5–8 وكتاب النشاط المرفق، مع ذكر مصدر كل مجموعة داخل التطبيق.
 - لم تُنشأ شروحات قواعد أو معانٍ بديلة من خارج الملفات. عند غياب معنى صريح في المصدر، لا يُضاف معنى تخميني.
 - عند تحديث المادة، يجب الحفاظ على عنوان المصدر ورقم الدرس/الصفحة قدر الإمكان، ومراجعة النص المستخرج مع صفحة PDF الأصلية قبل اعتماده.
+
+## بناء APK وإصداره (GitHub Actions)
+- يوجد workflow جاهز `.github/workflows/build-apk.yml` (Flutter stable) يبني Release APK عند كل push إلى `main` ويرفعه كـ Artifact باسم `Ali-moez-APK`.
+- التشغيل اليدوي: تبويب Actions ← Build Ali moez APK ← Run workflow.
+- البناء محلياً بعد تثبيت Flutter وAndroid SDK:
+  `flutter pub get` ثم `flutter build apk --release`
+- APK موقّع بمفتاح خاص: ولّد android/ مرة واحدة بـ `flutter create --platforms=android .` ثم وقّع في `android/app/build.gradle` بربطه بأسرار `KEYSTORE_BASE64` / `KEYSTORE_PASSWORD` / `KEY_ALIAS` / `KEY_PASSWORD` في GitHub. لا تُرفع ملفات `*.jks` أو كلمات المرور إلى المستودع أبداً (مستثناة في `.gitignore`).

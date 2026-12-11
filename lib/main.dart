@@ -211,7 +211,7 @@ class UnitMaterialPage extends StatelessWidget {
           const SizedBox(height:8),
           ...((v['words'] as List).cast<Map<String,dynamic>>().map((w)=>Padding(padding:const EdgeInsets.symmetric(vertical:4),child:Row(children:[
             Expanded(child:Text('${w['w']??''}',textDirection:TextDirection.ltr,style:const TextStyle(fontWeight:FontWeight.bold))),
-            Text('${w['m']??''}')] ))),
+            Text('${w['m']??''}')] )))),
         ])))),
         Text('Exercises (${exs.length})',style:const TextStyle(fontSize:18,fontWeight:FontWeight.bold,color:navy)),
         ...exs.map((e)=>Card(child:Padding(padding:const EdgeInsets.all(14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
@@ -227,7 +227,7 @@ class UnitMaterialPage extends StatelessWidget {
           const SizedBox(height:8),
           SelectableText('${w['model']??''}',style:const TextStyle(height:1.6))])))),
       ]);
-    })));}
+    }));}
 class GrammarPage extends StatelessWidget {
   final int unit;
   const GrammarPage({super.key,required this.unit});
@@ -252,7 +252,7 @@ class GrammarPage extends StatelessWidget {
           ...((t['expl'] as List? ?? []).map((e)=>Padding(padding:const EdgeInsets.only(bottom:6),child:Text('$e',style:const TextStyle(height:1.6))))),
         ])))),
       ]);
-    })));}
+    }));}
 
 class StudyMaterialsPage extends StatelessWidget {
  const StudyMaterialsPage({super.key});
